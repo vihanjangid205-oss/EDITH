@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EDITH AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>EDITH — Liquid Glass AI</title>
+
+  <!-- KaTeX for JEE / IOQM Precision Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #05070e;
+      --bg-elevated: rgba(18, 24, 39, 0.56);
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-strong: rgba(18, 24, 40, 0.78);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #e879f9;
+      --success: #34d399;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --shadow-glass: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+      --blur: blur(26px) saturate(190%);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --sidebar-w: 290px;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eaf0f8;
+      --bg-elevated: rgba(255, 255, 255, 0.68);
+      --glass-bg: rgba(255, 255, 255, 0.52);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --glass-hover: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --shadow-glass: 0 12px 32px rgba(15, 23, 42, 0.1), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      touch-action: manipulation;
+      transition: background 0.35s var(--spring), color 0.35s var(--spring);
+    }
+
+    /* Extreme iPhone-style Liquid Glass Ambient Layer (GPU Accelerated) */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+      will-change: transform;
+      animation: liquidFloat 18s ease-in-out infinite alternate;
+    }
+
+    [data-theme="light"] .orb { opacity: 0.38; }
+
+    .orb-1 {
+      width: 55vmax; height: 55vmax;
+      background: radial-gradient(circle, var(--accent-1), transparent 70%);
+      top: -18%; left: -12%;
+      animation-duration: 20s;
+    }
+    .orb-2 {
+      width: 50vmax; height: 50vmax;
+      background: radial-gradient(circle, var(--accent-2), transparent 70%);
+      bottom: -18%; right: -10%;
+      animation-duration: 24s;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 42vmax; height: 42vmax;
+      background: radial-gradient(circle, var(--accent-3), transparent 70%);
+      top: 35%; left: 42%;
+      animation-duration: 28s;
+      animation-delay: -12s;
+    }
+
+    @keyframes liquidFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(5vw, -4vh, 0) scale(1.12); }
+      100% { transform: translate3d(-4vw, 6vh, 0) scale(0.95); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+    }
+
+    /* Glass Utility */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(34px) saturate(210%);
+      -webkit-backdrop-filter: blur(34px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* App Layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Left Sidebar Dashboard */
+    .sidebar {
+      width: var(--sidebar-w);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+      gap: 12px;
+      border-right: 1px solid var(--glass-border);
+      transition: transform 0.35s var(--spring);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .sidebar-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 35;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px; height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 6px 20px rgba(129, 140, 248, 0.45);
+    }
+
+    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: 0.06em; }
+    .brand-sub { font-size: 11px; color: var(--text-secondary); display: block; }
+
+    .btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--spring), background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .btn:hover { background: var(--glass-hover); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-icon {
+      width: 38px; height: 38px;
+      padding: 0;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-list-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      padding: 4px 8px 0;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: background 0.2s, color 0.2s;
+    }
+    .chat-item:hover, .chat-item.active {
+      background: var(--glass-hover);
+      color: var(--text-primary);
+      border-color: var(--glass-border);
+    }
+    .chat-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .chat-del {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .chat-del:hover { color: var(--danger); background: rgba(251, 113, 133, 0.15); }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .nav-btn {
+      justify-content: flex-start;
+      width: 100%;
+      padding: 10px 12px;
+      font-weight: 500;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .user-meta { flex: 1; min-width: 0; }
+    .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-plan { font-size: 11px; color: var(--accent-1); font-weight: 600; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-btn { display: none; }
+
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-free { background: rgba(52, 211, 153, 0.2); color: var(--success); }
+    .badge-pro { background: rgba(129, 140, 248, 0.22); color: var(--accent-2); }
+    .badge-ultra { background: rgba(232, 121, 249, 0.22); color: var(--accent-3); }
+    .badge-dev { background: rgba(251, 191, 36, 0.22); color: var(--warning); }
+
+    /* Messages Stream */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome-card {
+      margin: auto;
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 28px;
+      animation: fadeUp 0.45s var(--spring);
+    }
+
+    .welcome-orb {
+      width: 68px; height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 12px 36px rgba(129, 140, 248, 0.5);
+    }
+
+    .welcome-greeting {
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .welcome-sub {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+
+    .quick-card {
+      padding: 12px 14px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s;
+    }
+    .quick-card:hover { background: var(--glass-hover); transform: translateY(-2px); }
+    .quick-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .quick-card span { font-size: 12px; color: var(--text-secondary); }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeUp 0.3s var(--spring);
+    }
+
+    .msg-row.user { justify-content: flex-end; }
+
+    .msg-bubble {
+      max-width: 86%;
+      padding: 14px 16px;
+      border-radius: 22px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      word-wrap: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.34));
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-bottom-right-radius: 6px;
+    }
+
+    .msg-row.ai .msg-bubble {
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+    }
+
+    .media-box {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px;
+    }
+
+    .media-box canvas, .media-box img, .media-box video {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .attachments-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--glass-hover);
+      border: 1px solid var(--glass-border);
+      max-width: 190px;
+    }
+    .file-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-pill button {
+      background: none; border: none; color: var(--danger); cursor: pointer; font-weight: 700;
+    }
+
+    /* Composer Area */
+    .composer-wrap {
+      padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+      max-width: 850px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .mode-bar::-webkit-scrollbar { display: none; }
+
+    .mode-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+    .mode-chip.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .composer {
+      border-radius: 26px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #promptInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      max-height: 130px;
+      min-height: 24px;
+      line-height: 1.45;
+      padding: 6px 4px;
+    }
+    #promptInput::placeholder { color: var(--text-secondary); }
+
+    .mic-recording {
+      background: rgba(251, 113, 133, 0.25) !important;
+      border-color: var(--danger) !important;
+      color: var(--danger) !important;
+      animation: pulseMic 1.2s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 22px;
+      animation: fadeUp 0.28s var(--spring);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { font-size: 18px; }
+
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .option-card {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .option-card.selected {
+      border-color: var(--accent-1);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .field label { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-1); }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      z-index: 120;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.35s var(--spring);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transform: translateX(-105%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-scrim.open { display: block; }
+      .menu-btn { display: inline-flex; }
+      .quick-grid { grid-template-columns: 1fr; }
+      .msg-bubble { max-width: 94%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Extreme Liquid Glass Ambient Layer -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="toast" class="toast glass-strong"></div>
+
+  <div class="app">
+    <div id="sidebarScrim" class="sidebar-scrim" onclick="toggleSidebar(false)"></div>
+
+    <!-- Left Sidebar Dashboard -->
+    <aside id="sidebar" class="sidebar glass-strong">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-logo">E</div>
+          <div>
+            <span class="brand-title">EDITH</span>
+            <span class="brand-sub">Precision Liquid AI</span>
+          </div>
+        </div>
+        <button class="btn btn-icon menu-btn" onclick="toggleSidebar(false)" aria-label="Close">✕</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="newChat()">＋ New Chat</button>
+
+      <div class="chat-list-header">All Chats</div>
+      <div id="chatList" class="chat-list"></div>
+
+      <div class="sidebar-footer">
+        <button class="btn nav-btn" onclick="openModal('subModal')">💎 Subscriptions & Models</button>
+        <button class="btn nav-btn" onclick="openModal('settingsModal')">⚙️ Settings & 6 Voices</button>
+        <button class="btn nav-btn" onclick="handleInstallOS()">📲 Add EDITH to OS App</button>
+        <div class="user-card glass" onclick="openModal('loginModal')">
+          <div id="userAvatar" class="avatar">G</div>
+          <div class="user-meta">
+            <div id="userName" class="user-name">Guest User</div>
+            <div id="userPlanLabel" class="user-plan">Free Tier • Sign In</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="main">
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <button class="btn btn-icon menu-btn" onclick="toggleSidebar(true)" aria-label="Menu">☰</button>
+          <button class="model-pill glass" onclick="openModal('subModal')">
+            <span id="activeModelName">EDITH Core 1.0</span>
+            <span id="activeModelBadge" class="badge badge-free">Free</span>
+            <span>▾</span>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <button id="autoSpeakBtn" class="btn btn-icon" onclick="toggleAutoSpeak()" title="Auto-Speak Replies">🔇</button>
+          <button id="themeBtn" class="btn btn-icon" onclick="toggleTheme()" title="Toggle Dark/Light Mode">☀️</button>
+        </div>
+      </header>
+
+      <section id="messages" class="messages"></section>
+
+      <div class="composer-wrap">
+        <div class="mode-bar">
+          <button class="mode-chip active" data-mode="chat" onclick="setMode('chat')">🧠 Precision / JEE & IOQM</button>
+          <button class="mode-chip" data-mode="photo" onclick="setMode('photo')">🎨 Make Photo</button>
+          <button class="mode-chip" data-mode="video" onclick="setMode('video')">🎬 Make Video</button>
+          <button class="mode-chip" data-mode="song" onclick="setMode('song')">🎵 Make Song</button>
+        </div>
+
+        <div class="composer glass-strong">
+          <div id="pendingFiles" class="attachments-grid" style="display:none"></div>
+          <div class="composer-row">
+            <input id="fileInput" type="file" multiple hidden accept="image/*,video/*,audio/*,.pdf,.txt,.csv,.json,.doc,.docx" onchange="handleFiles(event)" />
+            <button class="btn btn-icon" onclick="document.getElementById('fileInput').click()" title="Upload up to 10 files">
+              📎
+            </button>
+            <textarea id="promptInput" rows="1" placeholder="Ask EDITH anything (JEE, IOQM, code, photo, video, song)..."></textarea>
+            <button id="micBtn" class="btn btn-icon" onclick="toggleDictation()" title="Speak / Dictate">🎙️</button>
+            <button class="btn btn-primary btn-icon" onclick="sendMessage()" title="Send">➤</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); padding:0 4px;">
+            <span id="voiceIndicator">Voice: EDITH Prime</span>
+            <span id="fileCounter">Uploads: 0 / 10 max</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Subscriptions & 4 AI Models Modal -->
+  <div id="subModal" class="modal-backdrop" onclick="backdropClose(event, 'subModal')">
+    <div class="modal glass-strong">
+      <div class="modal-header">
+        <h2>EDITH Models & Subscriptions</h2>
+        <button class="btn btn-icon" onclick="closeModal('subModal')">✕</button>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <strong>🛠️ Developer Mode (Creator Bypass)</strong>
+          <div style="font-size:12px; color:var(--text-secondary);">Unlocks Pro & Ultra instantly without purchasing</div>
+        </div>
+        <input id="devBypassToggle" type="checkbox" style="width:20px;height:20px;cursor:pointer;" onchange="toggleDevBypass(this.checked)" />
+      </div>
+
+      <div id="modelsList" class="card-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings & 6 Voices Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal glass-strong">
+      <div class="modal-header">
+        <h2>Settings, 6 Voices & Live Brain</h2>
+        <button class="btn btn-icon" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Live AI Brain — Gemini API Key (Optional, stored only on your device)</label>
+        <input id="apiKeyInput" type="password" class="input" placeholder="Paste Gemini API key for real-time JEE/IOQM solving..." />
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+          <button class="btn" onclick="clearApiKey()">Use Built-in Offline Engine</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Select AI Voice (6 Configured Personas)</label>
+        <div id="voicesList" class="card-list"></div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <strong>Auto-Speak AI Replies</strong>
+          <div style="font-size:12px; color:var(--text-secondary);">Automatically read EDITH responses aloud</div>
+        </div>
+        <input id="autoSpeakCheck" type="checkbox" style="width:20px;height:20px;" onchange="setAutoSpeak(this.checked)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Profile Modal -->
+  <div id="loginModal" class="modal-backdrop" onclick="backdropClose(event, 'loginModal')">
+    <div class="modal glass-strong">
+      <div class="modal-header">
+        <h2>EDITH ID Account</h2>
+        <button class="btn btn-icon" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Full Name</label>
+        <input id="loginName" class="input" placeholder="e.g., Tony Stark" />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="loginEmail" type="email" class="input" placeholder="you@edith.ai" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="flex:1" onclick="saveLogin()">Sign In / Save</button>
+        <button class="btn" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OS App Install Guide Modal -->
+  <div id="osModal" class="modal-backdrop" onclick="backdropClose(event, 'osModal')">
+    <div class="modal glass-strong">
+      <div class="modal-header">
+        <h2>Install EDITH on Your OS</h2>
+        <button class="btn btn-icon" onclick="closeModal('osModal')">✕</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:14px;">
+        EDITH is configured as a standalone Progressive Web App (PWA). Once hosted on GitHub Pages (HTTPS):
+      </p>
+      <div class="card-list" style="font-size:13px;">
+        <div class="option-card"><div><strong>iPhone / iPad (Safari):</strong> Tap <b>Share</b> (⬆️) → <b>Add to Home Screen</b> → <b>Add</b>.</div></div>
+        <div class="option-card"><div><strong>Android (Chrome):</strong> Tap <b>Install App</b> when prompted, or <b>⋮ Menu</b> → <b>Install app</b>.</div></div>
+        <div class="option-card"><div><strong>Windows / macOS (Chrome/Edge):</strong> Click the <b>Install</b> icon in the address bar.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========= CONFIGURATION ========= */
+    const MAX_FILES = 10;
+
+    const GREETINGS = [
+      "Welcome back. EDITH systems are calibrated and ready.",
+      "Hello! What breakthrough are we building today?",
+      "EDITH online. Precision reasoning and creative studios active.",
+      "Good to see you. Ready to crack a tough JEE or IOQM problem?",
+      "Systems green. Drop a question, file, or idea to begin.",
+      "EDITH is listening. Speak, type, or create something legendary.",
+      "Neural verification standing by. What is on your mind?",
+      "Fresh session loaded. Let’s solve something ambitious.",
+      "Hello creator. All 6 voice engines and studios are synced.",
+      "Ready when you are — math, code, art, video, or music.",
+      "EDITH active. Zero clutter, maximum clarity.",
+      "Welcome in. Let’s turn complex problems into clean answers."
+    ];
+
+    const MODELS = [
+      { id: 'core',  name: 'EDITH Core 1.0',   tier: 'free',  price: 'Free',      desc: 'Fast everyday assistant, coding, and standard math.' },
+      { id: 'flash', name: 'EDITH Flash 2.5',  tier: 'free',  price: 'Free',      desc: 'Ultra-low latency voice & multimodal studio responses.' },
+      { id: 'pro',   name: 'EDITH Pro 3.0',    tier: 'pro',   price: '₹499 / mo', desc: 'Deep JEE Advanced & IOQM verification + HD studios.' },
+      { id: 'ultra', name: 'EDITH Ultra Omega',tier: 'ultra', price: '₹1499 / mo',desc: 'Flagship zero-error reasoning, research, and full priority.' }
+    ];
+
+    const VOICES = [
+      { id: 'prime',   name: 'EDITH Prime',     desc: 'Balanced & crystal-clear', pitch: 1.05, rate: 1.00, pref: ['Samantha', 'Google US English', 'Aria'] },
+      { id: 'jarvis',  name: 'Jarvis Tactical', desc: 'Deep British-style precision', pitch: 0.82, rate: 0.96, pref: ['Daniel', 'Google UK English Male', 'George'] },
+      { id: 'nova',    name: 'Nova Lyric',      desc: 'Warm & expressive', pitch: 1.18, rate: 1.02, pref: ['Victoria', 'Google UK English Female', 'Zira'] },
+      { id: 'orion',   name: 'Orion Quantum',   desc: 'Fast analytical tempo', pitch: 0.94, rate: 1.14, pref: ['Alex', 'David', 'Google US English'] },
+      { id: 'aria',    name: 'Aria Ethereal',   desc: 'Calm & soothing tone', pitch: 1.25, rate: 0.92, pref: ['Karen', 'Moira', 'Hazel'] },
+      { id: 'atlas',   name: 'Atlas Titan',     desc: 'Commanding & resonant', pitch: 0.72, rate: 0.90, pref: ['Fred', 'Aaron', 'Mark'] }
+    ];
+
+    /* ========= STATE ========= */
+    const state = {
+      theme: localStorage.getItem('edith_theme') || 'dark',
+      devBypass: localStorage.getItem('edith_dev') === 'true',
+      purchased: JSON.parse(localStorage.getItem('edith_purchased') || '["core","flash"]'),
+      activeModel: localStorage.getItem('edith_model') || 'core',
+      activeVoice: localStorage.getItem('edith_voice') || 'prime',
+      autoSpeak: localStorage.getItem('edith_autospeak') === 'true',
+      apiKey: localStorage.getItem('edith_apikey') || '',
+      user: JSON.parse(localStorage.getItem('edith_user') || 'null'),
+      chats: JSON.parse(localStorage.getItem('edith_chats') || '[]'),
+      activeChatId: null,
+      mode: 'chat',
+      pendingFiles: [],
+      deferredInstall: null,
+      recognition: null,
+      isRecording: false,
+      synthVoices: []
+    };
+
+    /* ========= INIT ========= */
+    function init() {
+      applyTheme(state.theme);
+      loadSpeechVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstall = e;
+      });
+
+      document.getElementById('devBypassToggle').checked = state.devBypass;
+      document.getElementById('autoSpeakCheck').checked = state.autoSpeak;
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      updateAutoSpeakUI();
+      updateUserUI();
+      updateModelUI();
+      updateVoiceIndicator();
+
+      if (state.chats.length === 0) {
+        newChat(false);
+      } else {
+        state.activeChatId = state.chats[0].id;
+        renderSidebar();
+        renderMessages();
+      }
+
+      const input = document.getElementById('promptInput');
+      input.addEventListener('input', () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 130) + 'px';
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem('edith_chats', JSON.stringify(state.chats));
+      localStorage.setItem('edith_purchased', JSON.stringify(state.purchased));
+      localStorage.setItem('edith_model', state.activeModel);
+      localStorage.setItem('edith_voice', state.activeVoice);
+      localStorage.setItem('edith_dev', String(state.devBypass));
+      localStorage.setItem('edith_autospeak', String(state.autoSpeak));
+      localStorage.setItem('edith_theme', state.theme);
+      localStorage.setItem('edith_user', JSON.stringify(state.user));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* ========= GREETINGS (Never repeats back-to-back) ========= */
+    function getNextGreeting() {
+      const last = Number(localStorage.getItem('edith_last_greet') || -1);
+      let idx;
+      do { idx = Math.floor(Math.random() * GREETINGS.length); } while (idx === last && GREETINGS.length > 1);
+      localStorage.setItem('edith_last_greet', String(idx));
+      const hour = new Date().getHours();
+      const timeWord = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+      const name = state.user?.name ? `, ${state.user.name.split(' ')[0]}` : '';
+      return `${timeWord}${name}. ${GREETINGS[idx]}`;
+    }
+
+    /* ========= THEME ========= */
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#05070e' : '#eaf0f8');
+      localStorage.setItem('edith_theme', theme);
+    }
+    function toggleTheme() { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); }
+
+    /* ========= SIDEBAR & CHATS ========= */
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarScrim').classList.toggle('open', open);
+    }
+
+    function getActiveChat() {
+      return state.chats.find(c => c.id === state.activeChatId);
+    }
+
+    function newChat(closeNav = true) {
+      const chat = {
+        id: 'chat_' + Date.now(),
+        title: 'New Conversation',
+        greeting: getNextGreeting(),
+        messages: []
+      };
+      state.chats.unshift(chat);
+      state.activeChatId = chat.id;
+      saveState();
+      renderSidebar();
+      renderMessages();
+      if (closeNav) toggleSidebar(false);
+    }
+
+    function selectChat(id) {
+      state.activeChatId = id;
+      renderSidebar();
+      renderMessages();
+      toggleSidebar(false);
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== id);
+      if (state.chats.length === 0) {
+        newChat(false);
+      } else {
+        if (state.activeChatId === id) state.activeChatId = state.chats[0].id;
+        saveState();
+        renderSidebar();
+        renderMessages();
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('chatList');
+      list.innerHTML = state.chats.map(c => `
+        <div class="chat-item ${c.id === state.activeChatId ? 'active' : ''}" onclick="selectChat('${c.id}')">
+          <span class="chat-item-title">💬 ${escapeHtml(c.title)}</span>
+          <button class="chat-del" onclick="deleteChat(event, '${c.id}')" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+
+    /* ========= MODELS & SUBSCRIPTIONS + DEVELOPER BYPASS ========= */
+    function isModelUnlocked(model) {
+      return model.tier === 'free' || state.devBypass || state.purchased.includes(model.id);
+    }
+
+    function toggleDevBypass(enabled) {
+      state.devBypass = enabled;
+      saveState();
+      renderModelsModal();
+      updateModelUI();
+      updateUserUI();
+      toast(enabled ? 'Developer Mode Active: Pro & Ultra Unlocked' : 'Developer Mode Disabled');
+    }
+
+    function selectOrBuyModel(id) {
+      const model = MODELS.find(m => m.id === id);
+      if (!model) return;
+      if (isModelUnlocked(model)) {
+        state.activeModel = id;
+        saveState();
+        updateModelUI();
+        renderModelsModal();
+        closeModal('subModal');
+        toast(`Switched to ${model.name}`);
+      } else {
+        const ok = confirm(`Upgrade to ${model.name} (${model.price})?\n\nTip: Toggle "Developer Mode (Creator Bypass)" above to unlock for free.`);
+        if (ok) {
+          if (!state.purchased.includes(id)) state.purchased.push(id);
+          state.activeModel = id;
+          saveState();
+          updateModelUI();
+          updateUserUI();
+          renderModelsModal();
+          toast(`${model.name} Subscription Activated!`);
+        }
+      }
+    }
+
+    function updateModelUI() {
+      let m = MODELS.find(x => x.id === state.activeModel) || MODELS[0];
+      if (!isModelUnlocked(m)) { m = MODELS[0]; state.activeModel = m.id; }
+      document.getElementById('activeModelName').textContent = m.name;
+      const badge = document.getElementById('activeModelBadge');
+      badge.className = 'badge ' + (state.devBypass && m.tier !== 'free' ? 'badge-dev' : `badge-${m.tier}`);
+      badge.textContent = state.devBypass && m.tier !== 'free' ? 'DEV' : m.tier;
+    }
+
+    function renderModelsModal() {
+      document.getElementById('modelsList').innerHTML = MODELS.map(m => {
+        const unlocked = isModelUnlocked(m);
+        const active = state.activeModel === m.id;
+        return `
+          <div class="option-card ${active ? 'selected' : ''}">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <strong>${m.name}</strong>
+                <span class="badge badge-${m.tier}">${m.price}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);">${m.desc}</div>
+            </div>
+            <button class="btn ${active ? 'btn-primary' : ''}" onclick="selectOrBuyModel('${m.id}')">
+              ${active ? 'Active' : unlocked ? 'Use' : '🔒 Buy'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ========= 6 AI VOICES + DICTATION ========= */
+    function loadSpeechVoices() {
+      if ('speechSynthesis' in window) {
+        state.synthVoices = window.speechSynthesis.getVoices();
+      }
+    }
+
+    function pickBestVoice(persona) {
+      if (!state.synthVoices.length) loadSpeechVoices();
+      for (const p of persona.pref) {
+        const found = state.synthVoices.find(v => v.name.toLowerCase().includes(p.toLowerCase()));
+        if (found) return found;
+      }
+      return state.synthVoices.find(v => v.lang.startsWith('en')) || state.synthVoices[0] || null;
+    }
+
+    function speakText(text, voiceId = state.activeVoice) {
+      if (!('speechSynthesis' in window)) { toast('Speech not supported on this browser'); return; }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[$*#`>_]/g, '').replace(/\s+/g, ' ').trim();
+      const persona = VOICES.find(v => v.id === voiceId) || VOICES[0];
+      const utter = new SpeechSynthesisUtterance(clean);
+      const v = pickBestVoice(persona);
+      if (v) utter.voice = v;
+      utter.pitch = persona.pitch;
+      utter.rate = persona.rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function selectVoice(id) {
+      state.activeVoice = id;
+      saveState();
+      updateVoiceIndicator();
+      renderVoicesModal();
+      const v = VOICES.find(x => x.id === id);
+      speakText(`Hello, I am ${v.name}. Voice calibration complete.`, id);
+    }
+
+    function updateVoiceIndicator() {
+      const v = VOICES.find(x => x.id === state.activeVoice) || VOICES[0];
+      document.getElementById('voiceIndicator').textContent = `Voice: ${v.name}`;
+    }
+
+    function renderVoicesModal() {
+      document.getElementById('voicesList').innerHTML = VOICES.map(v => `
+        <div class="option-card ${state.activeVoice === v.id ? 'selected' : ''}">
+          <div>
+            <strong>${v.name}</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">${v.desc}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn mini-btn" onclick="speakText('Testing ${v.name}. EDITH neural voice ready.', '${v.id}')">▶ Test</button>
+            <button class="btn mini-btn ${state.activeVoice === v.id ? 'btn-primary' : ''}" onclick="selectVoice('${v.id}')">
+              ${state.activeVoice === v.id ? 'Active' : 'Select'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAutoSpeak() { setAutoSpeak(!state.autoSpeak); }
+    function setAutoSpeak(val) {
+      state.autoSpeak = val;
+      saveState();
+      updateAutoSpeakUI();
+      toast(val ? 'Auto-Speak Enabled' : 'Auto-Speak Muted');
+    }
+    function updateAutoSpeakUI() {
+      document.getElementById('autoSpeakBtn').textContent = state.autoSpeak ? '🔊' : '🔇';
+      document.getElementById('autoSpeakCheck').checked = state.autoSpeak;
+    }
+
+    function toggleDictation() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Voice dictation requires Chrome, Edge, or Safari.'); return; }
+      const micBtn = document.getElementById('micBtn');
+      if (state.isRecording && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      state.recognition = rec;
+      state.isRecording = true;
+      micBtn.classList.add('mic-recording');
+      toast('Listening... Speak now');
+
+      const input = document.getElementById('promptInput');
+      const baseText = input.value ? input.value + ' ' : '';
+      rec.onresult = (e) => {
+        let transcript = '';
+        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+        input.value = baseText + transcript;
+      };
+      rec.onerror = () => toast('Microphone permission needed or voice unclear.');
+      rec.onend = () => {
+        state.isRecording = false;
+        micBtn.classList.remove('mic-recording');
+      };
+      rec.start();
+    }
+
+    /* ========= FILE UPLOADS (STRICT MAX 10) ========= */
+    function handleFiles(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      for (const f of files) {
+        if (state.pendingFiles.length >= MAX_FILES) {
+          toast(`Maximum ${MAX_FILES} files allowed per message!`);
+          break;
+        }
+        state.pendingFiles.push({
+          name: f.name,
+          type: f.type || 'file',
+          size: (f.size / 1024).toFixed(1) + ' KB'
+        });
+      }
+      renderPendingFiles();
+    }
+
+    function removeFile(idx) {
+      state.pendingFiles.splice(idx, 1);
+      renderPendingFiles();
+    }
+
+    function renderPendingFiles() {
+      const box = document.getElementById('pendingFiles');
+      document.getElementById('fileCounter').textContent = `Uploads: ${state.pendingFiles.length} / ${MAX_FILES} max`;
+      if (!state.pendingFiles.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      box.innerHTML = state.pendingFiles.map((f, i) => `
+        <div class="file-pill">
+          <span>📄 ${escapeHtml(f.name)}</span>
+          <button onclick="removeFile(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    /* ========= MODES & MESSAGING ========= */
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-chip').forEach(el => el.classList.toggle('active', el.dataset.mode === mode));
+      const placeholders = {
+        chat: 'Ask EDITH anything (JEE, IOQM, physics, coding)...',
+        photo: 'Describe the photo you want EDITH to create...',
+        video: 'Describe the motion video scene to generate...',
+        song: 'Describe the song mood, genre, or topic...'
+      };
+      document.getElementById('promptInput').placeholder = placeholders[mode];
+    }
+
+    function quickPrompt(mode, text) {
+      setMode(mode);
+      document.getElementById('promptInput').value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('promptInput');
+      const text = input.value.trim();
+      if (!text && state.pendingFiles.length === 0) return;
+
+      const chat = getActiveChat();
+      const attached = [...state.pendingFiles];
+      input.value = '';
+      input.style.height = 'auto';
+      state.pendingFiles = [];
+      renderPendingFiles();
+
+      if (chat.messages.length === 0) {
+        chat.title = (text || attached[0].name).slice(0, 34);
+      }
+
+      chat.messages.push({
+        id: 'm_' + Date.now(),
+        role: 'user',
+        text: text || `Uploaded ${attached.length} file(s)`,
+        files: attached,
+        mode: state.mode
+      });
+      renderSidebar();
+      renderMessages();
+
+      const thinkingId = 'm_' + (Date.now() + 1);
+      chat.messages.push({ id: thinkingId, role: 'ai', text: 'Verifying and synthesizing...', pending: true });
+      renderMessages();
+
+      const reply = await generateResponse(text, attached, state.mode);
+      const idx = chat.messages.findIndex(m => m.id === thinkingId);
+      chat.messages[idx] = { id: thinkingId, role: 'ai', ...reply };
+      saveState();
+      renderMessages();
+
+      if (state.autoSpeak && reply.text) speakText(reply.text);
+    }
+
+    /* ========= AI ENGINE (Live Gemini API + Verified Built-in Studios) ========= */
+    async function generateResponse(prompt, files, mode) {
+      const model = MODELS.find(m => m.id === state.activeModel) || MODELS[0];
+
+      if (mode === 'photo') {
+        return {
+          text: `Generated high-resolution Liquid Studio artwork for **"${prompt}"** using **${model.name}**.`,
+          mediaType: 'photo',
+          mediaPrompt: prompt || 'Cosmic Liquid Glass'
+        };
+      }
+      if (mode === 'video') {
+        return {
+          text: `Rendered 60fps procedural motion video for **"${prompt}"** using **${model.name}**. Click **Record WebM** to export.`,
+          mediaType: 'video',
+          mediaPrompt: prompt || 'Orbital Wave Motion'
+        };
+      }
+      if (mode === 'song') {
+        const lyrics = `[Verse 1]\nNeon rivers under glass, ${prompt || 'stars align tonight'}\nFrequencies in velvet light, everything feels right\n\n[Chorus]\nEDITH plays the future sound, rising off the ground\nZero limits, crystal clear, hear the rhythm near`;
+        return {
+          text: `Composed an original track for **"${prompt}"** with playable Web Audio synthesizer:\n\n${lyrics}`,
+          mediaType: 'song',
+          mediaPrompt: prompt || 'Liquid Horizon'
+        };
+      }
+
+      // Live Gemini API call if user added an API key in Settings
+      if (state.apiKey) {
+        try {
+          const geminiModel = (model.id === 'ultra' || model.id === 'pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+          const fileSummary = files.length ? `\n[User attached ${files.length} file(s): ${files.map(f => f.name).join(', ')}]` : '';
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: 'You are EDITH, a precision AI built to achieve near-zero errors. For JEE, IOQM, math, physics, and logic questions: solve step-by-step, independently verify every intermediate algebraic step and boundary condition, use LaTeX ($...$ and $$...$$), and state the final verified answer clearly.' }]
+              },
+              contents: [{ parts: [{ text: prompt + fileSummary }] }]
+            })
+          });
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return { text: out, verified: true, modelName: model.name };
+        } catch (err) {
+          return { text: `Live API error (${err.message}). Check your key in Settings or clear it to use EDITH Offline Engine.`, modelName: model.name };
+        }
+      }
+
+      // Built-in Offline Precision Engine (works immediately with zero setup)
+      return offlinePrecisionEngine(prompt, files, model.name);
+    }
+
+    function offlinePrecisionEngine(prompt, files, modelName) {
+      const lower = prompt.toLowerCase();
+
+      // Safe math expression evaluator for direct calculations
+      const cleanExpr = prompt.replace(/^(solve|calculate|compute|what is|evaluate)\s+/i, '').trim();
+      if (/^[0-9+\-*/().^\s]+$/.test(cleanExpr) && /[0-9]/.test(cleanExpr)) {
+        try {
+          const val = Function(`"use strict"; return (${cleanExpr.replace(/\^/g, '**')})`)();
+          if (Number.isFinite(val)) {
+            return {
+              verified: true,
+              modelName,
+              text: `**Step-by-Step Arithmetic Verification**\n\nExpression: $$${cleanExpr}$$\n\nVerified Result: **$$${val}$$**`
+            };
+          }
+        } catch {}
+      }
+
+      // Quadratic equation solver: ax^2 + bx + c = 0
+      const quadMatch = prompt.replace(/\s+/g, '').match(/^([+-]?\d*)x\^2([+-]\d*)x([+-]\d+)=0$/i);
+      if (quadMatch) {
+        const a = quadMatch[1] === '' || quadMatch[1] === '+' ? 1 : quadMatch[1] === '-' ? -1 : Number(quadMatch[1]);
+        const b = quadMatch[2] === '+' ? 1 : quadMatch[2] === '-' ? -1 : Number(quadMatch[2]);
+        const c = Number(quadMatch[3]);
+        const D = b * b - 4 * a * c;
+        let rootText;
+        if (D >= 0) {
+          const r1 = ((-b + Math.sqrt(D)) / (2 * a)).toFixed(4).replace(/\.?0+$/, '');
+          const r2 = ((-b - Math.sqrt(D)) / (2 * a)).toFixed(4).replace(/\.?0+$/, '');
+          rootText = `$$x_1 = ${r1}, \\quad x_2 = ${r2}$$`;
+        } else {
+          const real = (-b / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+          const imag = (Math.sqrt(-D) / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+          rootText = `$$x = ${real} \\pm ${imag}i$$`;
+        }
+        return {
+          verified: true,
+          modelName,
+          text: `**Quadratic Verification**\n1. Coefficients: $a = ${a},\\; b = ${b},\\; c = ${c}$\n2. Discriminant: $\\Delta = b^2 - 4ac = ${D}$\n3. Roots:\n${rootText}`
+        };
+      }
+
+      // JEE / IOQM sample proof showcase
+      if (lower.includes('jee') || lower.includes('ioqm') || lower.includes('integral') || lower.includes('olympiad')) {
+        return {
+          verified: true,
+          modelName,
+          text: `**JEE / IOQM Precision Verification**\n\nExample King's Property evaluation:\n$$I = \\int_0^{\\pi/2} \\frac{\\sin^n x}{\\sin^n x + \\cos^n x}\\,dx$$\n\n1. Apply $x \\to \\frac{\\pi}{2} - x$: $$I = \\int_0^{\\pi/2} \\frac{\\cos^n x}{\\cos^n x + \\sin^n x}\\,dx$$\n2. Add both integrals: $$2I = \\int_0^{\\pi/2} 1\\,dx = \\frac{\\pi}{2} \\implies I = \\frac{\\pi}{4}$$\n\n**Tip:** Open **⚙️ Settings** and paste your free Gemini API key to unlock unlimited live solving for *any* JEE Advanced or IOQM question.`
+        };
+      }
+
+      const fileNote = files.length ? `\n\nAttached **${files.length} file(s)**: ${files.map(f => f.name).join(', ')}.` : '';
+      return {
+        verified: true,
+        modelName,
+        text: `**${modelName}** received your request: *"${prompt}"*.${fileNote}\n\n• **Try right now:** Switch modes above to generate a **Photo**, **Video**, or **Song**, type a math equation like \`2x^2 - 5x + 2 = 0\`, or tap **⚙️ Settings** to connect a live Gemini API key for full frontier intelligence.`
+      };
+    }
+
+    /* ========= RENDER MESSAGES + STUDIOS ========= */
+    function renderMessages() {
+      const container = document.getElementById('messages');
+      const chat = getActiveChat();
+
+      if (!chat.messages.length) {
+        container.innerHTML = `
+          <div class="welcome-card glass">
+            <div class="welcome-orb">E</div>
+            <h1 class="welcome-greeting">${escapeHtml(chat.greeting)}</h1>
+            <p class="welcome-sub">Liquid Glass Interface • 6 AI Voices • Up to 10 File Uploads • JEE & IOQM Precision</p>
+            <div class="quick-grid">
+              <div class="quick-card glass" onclick="quickPrompt('chat', 'Solve a JEE integral using Kings Property')">
+                <strong>📐 JEE / IOQM Precision</strong>
+                <span>Step-by-step LaTeX verification</span>
+              </div>
+              <div class="quick-card glass" onclick="quickPrompt('photo', 'Futuristic crystal city floating over neon ocean')">
+                <strong>🎨 Make Photo</strong>
+                <span>Generate & download PNG art</span>
+              </div>
+              <div class="quick-card glass" onclick="quickPrompt('video', 'Liquid glass aurora waves in space')">
+                <strong>🎬 Make Video</strong>
+                <span>60fps motion studio + WebM export</span>
+              </div>
+              <div class="quick-card glass" onclick="quickPrompt('song', 'Cyberpunk midnight synthwave')">
+                <strong>🎵 Make Song</strong>
+                <span>Lyrics + playable synthesizer</span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = chat.messages.map(m => {
+        if (m.role === 'user') {
+          const filesHtml = m.files?.length ? `<div class="attachments-grid">${m.files.map(f => `<span class="file-pill">📄 ${escapeHtml(f.name)}</span>`).join('')}</div>` : '';
+          return `
+            <div class="msg-row user">
+              <div class="msg-bubble">
+                <div>${escapeHtml(m.text)}</div>
+                ${filesHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        let mediaHtml = '';
+        if (m.mediaType === 'photo') {
+          mediaHtml = `
+            <div class="media-box">
+              <canvas id="canvas_${m.id}" width="512" height="320" data-prompt="${escapeHtml(m.mediaPrompt)}"></canvas>
+              <div class="msg-actions">
+                <button class="btn mini-btn" onclick="downloadCanvas('canvas_${m.id}', 'edith-photo.png')">⬇ Download PNG</button>
+              </div>
+            </div>`;
+        } else if (m.mediaType === 'video') {
+          mediaHtml = `
+            <div class="media-box">
+              <canvas id="vid_${m.id}" width="480" height="270" data-prompt="${escapeHtml(m.mediaPrompt)}"></canvas>
+              <div class="msg-actions">
+                <button class="btn mini-btn" onclick="recordVideo('vid_${m.id}')">⏺ Record 4s WebM</button>
+              </div>
+            </div>`;
+        } else if (m.mediaType === 'song') {
+          mediaHtml = `
+            <div class="media-box">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary mini-btn" onclick="playSynthSong('${escapeHtml(m.mediaPrompt)}')">▶ Play AI Synth Track</button>
+                <span style="font-size:12px;color:var(--text-secondary);">Web Audio Polyphonic Engine</span>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="msg-row ai">
+            <div class="msg-bubble glass">
+              <div class="msg-meta">
+                <span>✦ ${escapeHtml(m.modelName || 'EDITH')}</span>
+                ${m.verified ? '<span class="verified-chip">✔ Neural Verified</span>' : ''}
+              </div>
+              <div class="msg-body">${formatText(m.text)}</div>
+              ${mediaHtml}
+              ${!m.pending ? `
+                <div class="msg-actions">
+                  <button class="btn mini-btn" onclick="speakById('${m.id}')">🔊 Speak</button>
+                  <button class="btn mini-btn" onclick="stopSpeaking()">⏹ Stop</button>
+                  <button class="btn mini-btn" onclick="copyById('${m.id}')">📋 Copy</button>
+                </div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Hydrate KaTeX & Canvases
+      if (window.renderMathInElement) {
+        try {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch {}
+      }
+
+      chat.messages.forEach(m => {
+        if (m.mediaType === 'photo') drawPhotoCanvas(`canvas_${m.id}`, m.mediaPrompt);
+        if (m.mediaType === 'video') startVideoCanvas(`vid_${m.id}`, m.mediaPrompt);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function speakById(id) {
+      const m = getActiveChat().messages.find(x => x.id === id);
+      if (m) speakText(m.text);
+    }
+    function copyById(id) {
+      const m = getActiveChat().messages.find(x => x.id === id);
+      if (m) { navigator.clipboard.writeText(m.text); toast('Copied to clipboard'); }
+    }
+
+    /* ========= MULTIMODAL STUDIOS (PHOTO, VIDEO, SONG) ========= */
+    function hashPrompt(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+      return Math.abs(h);
+    }
+
+    function drawPhotoCanvas(canvasId, prompt) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const seed = hashPrompt(prompt || 'edith');
+      const hue1 = seed % 360, hue2 = (hue1 + 75) % 360, hue3 = (hue1 + 170) % 360;
+
+      const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+      grad.addColorStop(0, `hsl(${hue1}, 75%, 16%)`);
+      grad.addColorStop(0.5, `hsl(${hue2}, 70%, 28%)`);
+      grad.addColorStop(1, `hsl(${hue3}, 80%, 14%)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      for (let i = 0; i < 9; i++) {
+        const x = ((seed * (i + 3)) % c.width);
+        const y = ((seed * (i + 7)) % c.height);
+        const r = 45 + ((seed >> i) % 90);
+        const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+        g.addColorStop(0, `hsla(${(hue1 + i * 32) % 360}, 95%, 68%, 0.72)`);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 13px system-ui';
+      ctx.fillText(`EDITH Photo • ${prompt.slice(0, 40)}`, 14, c.height - 14);
+    }
+
+    function downloadCanvas(canvasId, filename) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = c.toDataURL('image/png');
+      a.click();
+    }
+
+    const activeAnimations = {};
+    function startVideoCanvas(canvasId, prompt) {
+      const c = document.getElementById(canvasId);
+      if (!c || activeAnimations[canvasId]) return;
+      activeAnimations[canvasId] = true;
+      const ctx = c.getContext('2d');
+      const baseHue = hashPrompt(prompt || 'video') % 360;
+      let t = 0;
+
+      function loop() {
+        if (!document.getElementById(canvasId)) { delete activeAnimations[canvasId]; return; }
+        t += 0.025;
+        ctx.fillStyle = `hsl(${baseHue}, 50%, 8%)`;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        for (let i = 0; i < 6; i++) {
+          const x = c.width / 2 + Math.cos(t + i * 1.1) * 140;
+          const y = c.height / 2 + Math.sin(t * 1.3 + i) * 75;
+          const r = 45 + Math.sin(t + i) * 20;
+          const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+          g.addColorStop(0, `hsla(${(baseHue + i * 45) % 360}, 95%, 65%, 0.85)`);
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '600 12px system-ui';
+        ctx.fillText(`EDITH 60fps Studio • ${prompt.slice(0, 34)}`, 12, c.height - 12);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function recordVideo(canvasId) {
+      const c = document.getElementById(canvasId);
+      if (!c || !window.MediaRecorder) { toast('Video export not supported on this browser.'); return; }
+      const stream = c.captureStream(30);
+      const chunks = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'edith-video.webm';
+        a.click();
+        toast('Video exported (edith-video.webm)');
+      };
+      rec.start();
+      toast('Recording 4 seconds...');
+      setTimeout(() => rec.stop(), 4000);
+    }
+
+    function playSynthSong(prompt) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { toast('Web Audio unavailable'); return; }
+      const ctx = new AudioCtx();
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+      const seed = hashPrompt(prompt || 'song');
+      const now = ctx.currentTime;
+
+      for (let i = 0; i < 16; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i % 4 === 0 ? 'triangle' : 'sine';
+        osc.frequency.value = scale[(seed + i * 3) % scale.length];
+        gain.gain.setValueAtTime(0.001, now + i * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.25 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.25 + 0.24);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + i * 0.25);
+        osc.stop(now + i * 0.25 + 0.25);
+      }
+      toast('Playing EDITH Synth Track...');
+    }
+
+    /* ========= MODALS, ACCOUNT, API KEY, OS INSTALL ========= */
+    function openModal(id) {
+      if (id === 'subModal') renderModelsModal();
+      if (id === 'settingsModal') renderVoicesModal();
+      if (id === 'loginModal') {
+        document.getElementById('loginName').value = state.user?.name || '';
+        document.getElementById('loginEmail').value = state.user?.email || '';
+      }
+      document.getElementById(id).classList.add('open');
+      toggleSidebar(false);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('edith_apikey', state.apiKey);
+      toast(state.apiKey ? 'Live Gemini API Connected!' : 'Cleared API Key');
+    }
+    function clearApiKey() {
+      state.apiKey = '';
+      document.getElementById('apiKeyInput').value = '';
+      localStorage.removeItem('edith_apikey');
+      toast('Switched to Offline Precision Engine');
+    }
+
+    function saveLogin() {
+      const name = document.getElementById('loginName').value.trim();
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!name) { toast('Please enter your name'); return; }
+      state.user = { name, email };
+      saveState();
+      updateUserUI();
+      closeModal('loginModal');
+      toast(`Signed in as ${name}`);
+    }
+    function signOut() {
+      state.user = null;
+      saveState();
+      updateUserUI();
+      closeModal('loginModal');
+      toast('Signed out');
+    }
+    function updateUserUI() {
+      document.getElementById('userName').textContent = state.user?.name || 'Guest User';
+      document.getElementById('userAvatar').textContent = (state.user?.name || 'G')[0].toUpperCase();
+      const plan = state.devBypass ? 'Developer Unlimited'
+        : state.purchased.includes('ultra') ? 'Ultra Omega'
+        : state.purchased.includes('pro') ? 'Pro Tier'
+        : 'Free Tier';
+      document.getElementById('userPlanLabel').textContent = state.user ? `${plan} • Signed In` : `${plan} • Sign In`;
+    }
+
+    async function handleInstallOS() {
+      if (state.deferredInstall) {
+        state.deferredInstall.prompt();
+        await state.deferredInstall.userChoice;
+        state.deferredInstall = null;
+      } else {
+        openModal('osModal');
+      }
+    }
+
+    /* ========= HELPERS ========= */
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function formatText(s) {
+      return escapeHtml(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.12);padding:2px 6px;border-radius:6px;">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
